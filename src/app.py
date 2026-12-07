@@ -11,6 +11,112 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown(
+    """
+    <style>
+    .block-container {
+        max-width: 1080px;
+        padding: 2rem 2.5rem 3rem;
+    }
+
+    .hero {
+        padding: 1.6rem 1.8rem;
+        margin-bottom: 1.4rem;
+        border: 1px solid #dbeafe;
+        border-radius: 1.25rem;
+        background: linear-gradient(120deg, #eff6ff, #f8fafc);
+    }
+
+    .hero-eyebrow {
+        margin: 0 0 0.4rem;
+        color: #2563eb;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .hero h1 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 2.1rem;
+        line-height: 1.2;
+    }
+
+    .hero-copy {
+        margin: 0.65rem 0 0;
+        color: #475569;
+        font-size: 1rem;
+    }
+
+    [data-testid="stForm"] {
+        padding: 1.25rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        background: #ffffff;
+    }
+
+    [data-testid="stFormSubmitButton"] button {
+        min-height: 3rem;
+        border-radius: 0.75rem;
+        font-weight: 700;
+    }
+
+    [data-testid="stMetric"] {
+        padding: 1rem 1.1rem;
+        border: 1px solid #bfdbfe;
+        border-radius: 0.9rem;
+        background: #eff6ff;
+    }
+
+    @media (max-width: 768px) {
+        .block-container {
+            padding: 1.25rem 1rem 2rem;
+        }
+
+        [data-testid="stHorizontalBlock"] {
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+
+        .hero {
+            padding: 1.25rem 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-size: 1.65rem;
+        }
+
+        [data-testid="stForm"] {
+            padding: 1rem 0.85rem;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .block-container {
+            padding-right: 0.75rem;
+            padding-left: 0.75rem;
+        }
+
+        .hero h1 {
+            font-size: 1.45rem;
+        }
+
+        [data-testid="stMetricValue"] {
+            font-size: 1.8rem;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT_DIR / "data" / "processed" / "rent_clean.csv"
 
@@ -54,10 +160,16 @@ def load_form_data():
     return options, ranges
 
 
-st.title("Dự đoán giá phòng trọ quanh ĐH Duy Tân")
-st.caption(
-    "Nhập thông tin phòng để ước tính giá thuê theo mô hình đã huấn luyện. "
-    "Kết quả chỉ mang tính tham khảo."
+st.markdown(
+    """
+    <header class="hero">
+        <h1>Dự đoán giá phòng trọ</h1>
+        <p class="hero-copy">
+            Đại học Duy Tân · Nhập thông tin phòng để xem giá tham khảo
+        </p>
+    </header>
+    """,
+    unsafe_allow_html=True,
 )
 
 try:
@@ -146,12 +258,13 @@ if submitted:
 
         predicted_price = result.loc[0, "predicted_price_million"]
         st.divider()
-        st.subheader("Kết quả dự đoán")
-        st.metric(
-            "Giá thuê ước tính",
-            f"{predicted_price:.2f} triệu đồng/tháng",
-        )
-        st.write(
-            f"{room_type} tại {district}, cách cơ sở {campus} "
-            f"{distance_km:g} km."
-        )
+        with st.container(border=True):
+            st.subheader("Kết quả dự đoán")
+            st.metric(
+                "Giá thuê ước tính",
+                f"{predicted_price:.2f} triệu đồng/tháng",
+            )
+            st.caption(
+                f"{room_type} tại {district}, cách cơ sở {campus} "
+                f"{distance_km:g} km."
+            )
